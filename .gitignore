@@ -27,6 +27,10 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .npm/
+# Lockfile intentionally untracked while only the notion-sync utility lives here:
+# CI gates Node steps on its presence, and there is no lint/test wiring yet.
+# Track this (delete the line) once the application package + scripts land.
+package-lock.json
 
 # --- Local tool state -------------------------------------------------------
 # Written by `npm run notion:bootstrap`; holds the resolved Notion ids only.

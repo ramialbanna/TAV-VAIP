@@ -40,8 +40,15 @@ esac
 SYNTAX_OK=1
 case "${FILE_PATH}" in
   *.ts|*.tsx)
-    if command -v npx >/dev/null 2>&1; then
-      # Single-file noEmit pass; project tsconfig governs strictness.
+    if [[ -f "tsconfig.json" ]]; then
+      # A real TS project exists: a single-file `tsc <file>` is rejected (TS5112)
+      # and can't resolve imports anyway, so use a project-mode noEmit pass.
+      # Skip until deps are installed (this hook is best-effort, not /verify).
+      if [[ -x "node_modules/.bin/tsc" ]]; then
+        node_modules/.bin/tsc --noEmit --pretty false 2>&1 | head -n 40 >&2 || SYNTAX_OK=0
+      fi
+    elif command -v npx >/dev/null 2>&1; then
+      # No project tsconfig yet: best-effort single-file noEmit pass.
       npx --no-install tsc --noEmit --skipLibCheck "${FILE_PATH}" 2>&1 | head -n 20 >&2 || SYNTAX_OK=0
     fi
     ;;

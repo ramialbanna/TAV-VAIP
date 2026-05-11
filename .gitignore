@@ -28,6 +28,10 @@ yarn-debug.log*
 yarn-error.log*
 .npm/
 
+# --- Local tool state -------------------------------------------------------
+# Written by `npm run notion:bootstrap`; holds the resolved Notion ids only.
+.notion-state.json
+
 # --- Cloudflare Workers / Wrangler / Miniflare ------------------------------
 .wrangler/
 **/.wrangler/

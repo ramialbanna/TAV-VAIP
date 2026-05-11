@@ -1,0 +1,22 @@
+{
+  "name": "tav-aip",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "TAV Enterprise Acquisition Intelligence Platform — repo-side tooling. Application code is tracked separately; this package currently hosts the Notion project-tracker bootstrap.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "notion:bootstrap": "tsx scripts/notion-sync/bootstrap.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@notionhq/client": "^2.2.15"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.5.0"
+  }
+}

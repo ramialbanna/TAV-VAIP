@@ -9,3 +9,12 @@ CLAUDE_CODE_OAUTH_SCOPES=replace_me
 API_BASE_URL=replace_me
 APP_ENV=replace_me
 LOG_LEVEL=replace_me
+
+# --- Notion project tracker (scripts/notion-sync/bootstrap.ts) ---
+# Internal integration token from https://www.notion.so/my-integrations
+NOTION_TOKEN=replace_me
+# Optional: page the tracker database lives under. Leave as replace_me to let
+# the script find an existing "TAV Enterprise (TAV-AIP)" / "TAV-AIP" page.
+NOTION_PARENT_PAGE_ID=replace_me
+# Optional: pin the database id so the script skips the title search.
+NOTION_DATABASE_ID=replace_me

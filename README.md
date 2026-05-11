@@ -40,27 +40,33 @@ At the moment, the repo is in a structured bootstrap phase: documentation, workf
 The exact implementation will evolve, but the intended architecture is organized around a few durable layers:
 
 ### 1. Source ingestion
+
 External marketplaces, vendor feeds, and internal inputs are collected through controlled adapters and normalized into shared internal shapes.
 
 Examples of likely responsibilities:
+
 - source-specific payload parsing
 - VIN-aware normalization
 - deduplication support
 - resilience to upstream schema drift
 
 ### 2. Business logic and scoring
+
 Operational logic should live in explicit, testable services rather than hidden in route handlers or one-off scripts.
 
 Examples of likely responsibilities:
+
 - scoring and ranking
 - reason-code generation
 - validation and gating rules
 - workflow status/state decisions
 
 ### 3. Internal APIs and workflows
+
 The platform is expected to expose internal endpoints and workflow logic for review tools, sync jobs, dashboards, and downstream automations.
 
 Design goals:
+
 - thin handlers
 - typed contracts
 - explicit validation
@@ -68,9 +74,11 @@ Design goals:
 - safe write behavior
 
 ### 4. Deployment and operations
+
 Deployments, secrets, health checks, and staging approvals are treated as part of the product, not afterthoughts.
 
 Operational goals:
+
 - gated staging deploys
 - secret hygiene
 - clean CI behavior during bootstrap
@@ -85,13 +93,18 @@ Operational goals:
 .
 ├── CLAUDE.md
 ├── README.md
+├── package.json
+├── tsconfig.json
 ├── .claude/
 ├── .github/workflows/
+├── scripts/
+│   └── notion-sync/        # Notion project-tracker bootstrap
 ├── docs/
 │   ├── PRODUCT_SPEC.md
 │   ├── RUNBOOK.md
-│   └── SECURITY.md
-└── .dev.vars.example
+│   ├── SECURITY.md
+│   └── .dev.vars.example
+└── .gitignore
 ```
 
 ### Key files
@@ -99,10 +112,11 @@ Operational goals:
 - `CLAUDE.md` — project-level operating instructions for Claude Code
 - `.claude/` — local settings, rules, hooks, and Claude-specific project behavior
 - `.github/workflows/` — CI, staging deploy, and automated review workflows
+- `scripts/notion-sync/` — version-controlled schema + bootstrap for the Notion project tracker
 - `docs/RUNBOOK.md` — deploy wiring, incident response, and operational procedures
 - `docs/PRODUCT_SPEC.md` — product direction, intended scope, and open questions
 - `docs/SECURITY.md` — baseline security expectations, secrets handling, and safeguards
-- `.dev.vars.example` — local environment template for development
+- `docs/.dev.vars.example` — local environment template for development
 
 ---
 
@@ -113,6 +127,7 @@ Operational goals:
 The repository uses GitHub Actions for CI.
 
 Current behavior:
+
 - CI runs on pushes and pull requests
 - Node-specific steps are skipped until `package.json` and `package-lock.json` exist
 - secret scanning and TAV-specific guardrails continue to run during bootstrap
@@ -137,6 +152,30 @@ The repository also uses Claude-driven PR review workflows. These are useful onc
 
 ---
 
+## Notion project tracker
+
+Project work is tracked in a Notion database, **TAV-AIP Project Tracker**, nested under the **🚗 TAV Enterprise (TAV-AIP)** hub page. The repo stays the source of truth for code; the database tracks the work items (features, bugs, tech debt, follow-ups).
+
+The schema is version-controlled in `scripts/notion-sync/`:
+
+- `schema.ts` — properties (`Status`, `Area`, `Concepts`, `Type`, `Priority`, `Assignee`, `Repo path`, `Link / PR`, `Source`, `Notes`, `Done date`, …) and the intended views.
+- `bootstrap.ts` — idempotently creates or reconciles the database from `schema.ts`.
+
+To (re)provision it:
+
+```bash
+npm install
+# put an internal-integration token in .dev.vars (NOTION_TOKEN); see docs/.dev.vars.example
+npm run notion:bootstrap
+```
+
+Notes:
+
+- The public Notion API cannot create views or native `status` / auto-number properties. On a freshly bootstrapped database, recreate the views and convert `Status` in the Notion UI (the bootstrap script prints the list). The canonical instance already has them.
+- `bootstrap.ts` writes the resolved ids to `.notion-state.json` (gitignored). It never deletes anything and never overwrites item rows.
+
+---
+
 ## Local setup
 
 This project is currently optimized for a careful bootstrap workflow rather than one-command application startup.
@@ -155,6 +194,7 @@ This project is currently optimized for a careful bootstrap workflow rather than
 Use `.dev.vars` for local-only secrets and configuration.
 
 Important rules:
+
 - never commit `.dev.vars`
 - keep `.dev.vars.example` placeholder-only
 - do not paste live credentials into docs, issues, or screenshots
@@ -166,6 +206,7 @@ Important rules:
 TAV-AIP is intended to handle business-critical operational logic, so the repo is being structured with security discipline from the beginning.
 
 Priority areas include:
+
 - secret hygiene
 - safe deploy gating
 - validated inputs
@@ -182,6 +223,7 @@ See `docs/SECURITY.md` for the baseline expectations.
 This repository includes operational guidance for failure handling, not just code guidance.
 
 The runbook covers:
+
 - CI/CD wiring
 - staging deploy dependencies
 - incident severity definitions
@@ -199,36 +241,42 @@ See `docs/RUNBOOK.md`.
 The roadmap below reflects the current intended direction and should be refined as product requirements firm up.
 
 ### Phase 0 — Bootstrap and guardrails
+
 - Establish Claude Code project rules
 - Wire CI and staging deploy workflows
 - Add runbook, security docs, and local environment templates
 - Set GitHub secrets, variables, and staging environment approvals
 
 ### Phase 1 — Core application skeleton
+
 - Add application package structure
 - Define shared types and contracts
 - Create first health and status endpoints
 - Stand up base validation, error handling, and config layers
 
 ### Phase 2 — Source and normalization layer
+
 - Add source adapters
 - Normalize inbound records into shared internal models
 - Establish VIN-aware validation and deduplication patterns
 - Add tests for payload drift and contract safety
 
 ### Phase 3 — Scoring and workflow logic
+
 - Implement scoring engine and reason-code patterns
 - Add workflow state handling and review support
 - Separate advisory logic from write-enabled logic
 - Add TAV-specific invariants and regression tests
 
 ### Phase 4 — Internal tooling and dashboards
+
 - Add operator-facing review flows
 - Expose workflow status, confidence, and reasoning
 - Improve observability and operational diagnostics
 - Support safer review, override, and audit trails
 
 ### Phase 5 — Hardening
+
 - Expand automated tests
 - improve health checks and deploy diagnostics
 - tighten incident-response loops
@@ -254,6 +302,7 @@ A few principles should remain true even as the implementation changes:
 This is currently an internal project, and contributions should follow the repo’s documented conventions.
 
 Before major changes:
+
 - read `CLAUDE.md`
 - review `.claude/rules/`
 - check `docs/RUNBOOK.md`

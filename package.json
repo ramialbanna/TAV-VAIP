@@ -1,22 +1,35 @@
 {
   "name": "tav-aip",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
-  "type": "module",
-  "description": "TAV Enterprise Acquisition Intelligence Platform — repo-side tooling. Application code is tracked separately; this package currently hosts the Notion project-tracker bootstrap.",
+  "description": "TAV Enterprise Acquisition Intelligence Platform — Cloudflare Worker + Supabase, with the Notion project-tracker bootstrap.",
   "engines": {
     "node": ">=20"
   },
   "scripts": {
-    "notion:bootstrap": "tsx scripts/notion-sync/bootstrap.ts",
-    "typecheck": "tsc --noEmit"
+    "dev": "wrangler dev",
+    "build": "wrangler deploy --dry-run",
+    "deploy": "wrangler deploy",
+    "lint": "eslint \"src/**/*.ts\" \"test/**/*.ts\"",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.scripts.json",
+    "test": "vitest run --config vitest.config.ts",
+    "test:int": "vitest run --config vitest.int.config.ts",
+    "notion:bootstrap": "tsx scripts/notion-sync/bootstrap.ts"
   },
   "dependencies": {
-    "@notionhq/client": "^2.2.15"
+    "@notionhq/client": "^2.2.15",
+    "@supabase/supabase-js": "^2.49.4",
+    "zod": "^3.24.2"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250501.0",
     "@types/node": "^20.14.0",
+    "@typescript-eslint/eslint-plugin": "^7.18.0",
+    "@typescript-eslint/parser": "^7.18.0",
+    "eslint": "^8.57.1",
     "tsx": "^4.19.0",
-    "typescript": "^5.5.0"
+    "typescript": "^5.8.3",
+    "vitest": "^2.1.9",
+    "wrangler": "^3.109.2"
   }
 }
